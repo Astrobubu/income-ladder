@@ -8,7 +8,7 @@ It replaces three separate apps:
 | Income Ladder (Tauri) | the revenue card, unchanged apart from the looping animations |
 | Windows Prayer Time (.NET, `D:\Apps\WindowsPrayerTime`) | prayer card + `src-tauri/src/prayer.rs` |
 | QuotaNotch (.NET, `D:\Apps\QuotaNotch`) | AI usage card + `src-tauri/src/quota.rs` |
-| Meeting Recorder (Python, `~/tempapps/meeting-recorder`) | recorder card; the Python engine keeps running headless (`--dashboard`) and serves a local HTTP API |
+| Meeting Recorder (Python, `meeting-recorder/`) | recorder card; the Python engine keeps running headless (`--dashboard`) and serves a local HTTP API |
 | (new) | Pomodoro card |
 | (new, 2026-10-25) | Athkar card, Iqamah pop-up window, dark mode |
 

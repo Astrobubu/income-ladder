@@ -6,7 +6,7 @@ A desktop dashboard (Tauri v2) that fills one screen (the right-most monitor by 
 - **Prayer times** with a countdown that switches to the Iqamah after each Adhan; the Iqamah countdown turns amber, then red, in the last 5 / 2 / 1 minutes; a Sound on / Silenced toggle and Notification or Full Adhan alerts (Adhan only, no Iqamah notification)
 - **Pomodoro** with 25–45 min focus, 5/10 min short and 10/15 min long breaks
 - **AI usage left** for Claude Code and Codex (the accounts already signed in on this PC)
-- **Meeting recorder** controls for the Python recorder in `~/tempapps/meeting-recorder`
+- **Meeting recorder** controls for the Python recorder in `meeting-recorder/`
 
 It replaces Windows Prayer Time and QuotaNotch, and runs the meeting recorder headless. Design notes: [docs/dashboard-design.md](docs/dashboard-design.md).
 

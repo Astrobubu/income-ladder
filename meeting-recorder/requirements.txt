@@ -1,0 +1,6 @@
+pyaudiowpatch
+psutil
+numpy
+pystray
+pillow
+openai
