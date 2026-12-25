@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-10-20T08:09:46.402Z",
+        "reason": "Original Income Ladder glow on the you-pin badge and goal flag; user asked to keep the revenue card style exactly as is (2026-10-20)"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-10-20T08:09:50.139Z",
+        "reason": "10-11px uppercase eyebrows and axis labels come from the original Income Ladder card the user asked to keep as is; new card body text is 13px+"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-10-20T09:27:05.162Z",
+        "reason": "Corner radial wash comes from the original Income Ladder card the user asked to keep as is (2026-10-20); new cards repeat it on purpose for consistency"
+      }
+    ]
+  }
+}

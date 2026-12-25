@@ -5,42 +5,212 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Income Ladder</title>
     <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/dashboard.css" />
     <script type="module" src="/src/main.ts" defer></script>
   </head>
   <body>
-    <div id="card">
-      <div id="sky" aria-hidden="true"></div>
-
-      <header>
-        <div class="amount-block">
-          <div class="eyebrow">Monthly revenue</div>
-          <div id="amount" data-nodrag title="Double-click to edit">
-            <span id="amount-num">0</span><span id="amount-cur">AED/mo</span>
+    <main id="screen">
+      <div id="left">
+        <div id="stack">
+        <!-- pomodoro -->
+        <section id="pomo" class="panel">
+          <div class="panel-head">
+            <div class="eyebrow">Pomodoro</div>
+            <div id="pomo-today" class="muted"></div>
           </div>
-          <form id="amount-form" data-nodrag hidden>
-            <input id="amount-input" inputmode="numeric" autocomplete="off" spellcheck="false" />
-            <span class="hint">Enter ↵ to save · Esc to cancel</span>
-          </form>
-        </div>
-        <div class="status">
-          <div class="pill"><b id="pct">0%</b> of goal</div>
-          <div id="next"></div>
-        </div>
-      </header>
+          <div class="pomo-body">
+            <div class="ring-wrap">
+              <svg id="pomo-ring" viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="ring-track" cx="100" cy="100" r="84" />
+                <circle id="pomo-arc" class="ring-arc" cx="100" cy="100" r="84" />
+              </svg>
+              <div class="ring-text">
+                <div id="pomo-time" class="big-num">25:00</div>
+                <div id="pomo-phase" class="pomo-phase">Focus</div>
+              </div>
+            </div>
+            <div class="pomo-side">
+              <div id="pomo-dots" class="dots" aria-label="Sessions this round"></div>
+              <div class="pomo-buttons">
+                <button id="pomo-go" class="btn primary" type="button">▶ Start</button>
+                <button id="pomo-reset" class="btn" type="button" title="Reset">↺</button>
+                <button id="pomo-skip" class="btn" type="button" title="Skip to next">⏭</button>
+              </div>
+              <div class="pomo-opts">
+                <div class="opt-row"><span>Focus</span><div id="pomo-focus" class="seg small"></div></div>
+                <div class="opt-row"><span>Short break</span><div id="pomo-short" class="seg small"></div></div>
+                <div class="opt-row"><span>Long break</span><div id="pomo-long" class="seg small"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-      <div id="rail">
-        <div id="stage"></div>
-        <div id="bar">
-          <div id="fill"><div class="shine"></div></div>
-          <div id="notches"></div>
+        <!-- home: the kettle, over the LAN -->
+        <section id="home" class="panel">
+          <div id="k-row" class="k-row">
+            <svg class="k-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 11h14l2 15H6z"/><path d="M22 14c3 0 5 2 5 5s-2 5-4.5 5"/><path d="M12 11V8h6v3"/><path d="M6 15 3 12"/></svg>
+            <div class="k-text">
+              <div class="k-name">Kettle</div>
+              <div id="k-state" class="muted">Connecting…</div>
+            </div>
+            <div id="k-temp" class="k-temp" title="Water temperature now">–</div>
+            <div class="k-step" title="Target temperature">
+              <button id="k-down" class="btn small" type="button" title="5° cooler">−</button>
+              <span id="k-target" class="k-target">–</span>
+              <button id="k-up" class="btn small" type="button" title="5° hotter">+</button>
+            </div>
+            <button id="k-power" class="btn primary k-power" type="button" disabled>On</button>
+          </div>
+        </section>
         </div>
-        <div id="labels"></div>
-        <div id="you-pin"><div class="tip"></div><div class="badge"></div></div>
+
+        <!-- AI usage -->
+        <section id="quota" class="panel">
+          <div class="panel-head">
+            <div class="eyebrow">AI usage left</div>
+            <div class="head-right">
+              <span id="q-updated" class="muted"></span>
+              <button id="q-refresh" class="btn small" type="button" title="Refresh now">↻</button>
+            </div>
+          </div>
+          <div id="q-list" class="q-list"></div>
+        </section>
+
+        <div id="bottom">
+        <!-- meeting recorder -->
+        <section id="rec" class="panel">
+          <div class="panel-head">
+            <div class="eyebrow">Meeting recorder</div>
+            <label class="switch" title="Start recording audio when a call takes the mic">
+              <input id="rec-auto" type="checkbox" /><span class="knob"></span><span>Auto-record</span>
+            </label>
+          </div>
+          <div class="rec-body">
+            <div class="rec-left">
+              <div class="rec-state">
+                <span id="rec-dot" class="rec-dot"></span>
+                <span id="rec-status">Connecting…</span>
+              </div>
+              <div id="rec-timer" class="big-num rec-timer"></div>
+              <div id="rec-detail" class="muted rec-detail"></div>
+              <div class="rec-buttons">
+                <button id="rec-audio" class="btn rec" type="button">● Record audio</button>
+                <button id="rec-screen" class="btn" type="button">▣ Screen + audio</button>
+                <button id="rec-stop" class="btn danger" type="button" hidden>■ Stop recording</button>
+              <button id="rec-discard" class="btn" type="button" hidden title="Stop and throw this recording away">✕ Discard</button>
+              </div>
+              <div class="rec-foot">
+                <button id="rec-show" class="link" type="button">Open recorder</button>
+                <button id="rec-settings" class="link" type="button">Settings</button>
+              </div>
+            </div>
+            <div class="rec-right">
+              <div class="eyebrow sub">Recent meetings</div>
+              <ul id="rec-list" class="rec-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- athkar: morning from Fajr, evening from Asr -->
+        <section id="athkar" class="panel">
+          <div class="panel-head">
+            <div id="ath-title" class="eyebrow ath-title">Morning athkar</div>
+            <div id="ath-session" class="seg small" role="radiogroup" aria-label="Which athkar">
+              <button type="button" data-v="morning" title="Morning athkar"></button>
+              <button type="button" data-v="evening" title="Evening athkar"></button>
+            </div>
+          </div>
+          <div id="ath-body" class="ath-body">
+            <div id="ath-ar" class="ath-ar" lang="ar" dir="rtl"></div>
+          </div>
+          <div class="ath-nav">
+            <button id="ath-prev" class="btn" type="button" title="Previous">‹</button>
+            <button id="ath-next" class="btn" type="button" title="Next">›</button>
+          </div>
+        </section>
+        </div>
       </div>
 
-      <div id="error" hidden></div>
-      <div id="tooltip" hidden></div>
-      <canvas id="confetti"></canvas>
-    </div>
+      <div id="right">
+        <header id="top">
+          <div class="top-buttons">
+            <button id="theme" class="btn small" type="button"></button>
+            <button id="minimize" class="btn small" type="button" title="Minimize the dashboard (click it in the taskbar or the tray icon to bring it back)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 18h14"/></svg>Minimize
+            </button>
+          </div>
+          <div class="when">
+            <div id="date"></div>
+            <div id="hijri"></div>
+          </div>
+          <div id="clock">--:--</div>
+        </header>
+
+        <!-- revenue: the original Income Ladder card -->
+        <section id="card" class="panel">
+          <header>
+            <div class="amount-block">
+              <div class="eyebrow">Monthly revenue</div>
+              <div id="amount" data-nodrag title="Double-click to edit">
+                <span id="amount-num">0</span><span id="amount-cur">AED/mo</span>
+              </div>
+              <form id="amount-form" data-nodrag hidden>
+                <input id="amount-input" inputmode="numeric" autocomplete="off" spellcheck="false" />
+                <span class="hint">Enter ↵ to save · Esc to cancel</span>
+              </form>
+            </div>
+            <div class="status">
+              <div class="pill"><b id="pct">0%</b> of goal</div>
+              <div id="next"></div>
+            </div>
+          </header>
+
+          <div id="rail">
+            <div id="stage"></div>
+            <div id="bar">
+              <div id="fill"><div class="shine"></div></div>
+              <div id="notches"></div>
+            </div>
+            <div id="labels"></div>
+            <div id="you-pin"><div class="tip"></div><div class="badge"></div></div>
+          </div>
+
+          <div id="error" hidden></div>
+          <div id="tooltip" hidden></div>
+          <canvas id="confetti"></canvas>
+        </section>
+
+        <!-- prayer -->
+        <section id="prayer" class="panel">
+          <div class="p-main">
+            <div id="p-eyebrow" class="eyebrow">Next prayer</div>
+            <div class="p-hero">
+              <div class="p-next"><span id="p-name">…</span><span id="p-at"></span></div>
+              <div id="p-count" class="big-num">--:--</div>
+              <div id="p-iqamah" class="tag" hidden></div>
+            </div>
+            <div class="p-remind" title="A pop-up with a bell on the side of your main screen, this long before each Iqamah">
+              <span>Iqamah pop-up</span>
+              <div id="p-remind" class="seg small" role="radiogroup" aria-label="Iqamah pop-up"></div>
+              <button id="p-remind-test" class="link" type="button">Test</button>
+            </div>
+            <div id="p-loc" class="p-loc muted"></div>
+          </div>
+          <ul id="p-list" class="p-list"></ul>
+          <div class="p-controls">
+            <button id="p-mute" class="btn sound-btn" type="button"></button>
+            <div id="p-mode" class="seg" role="radiogroup" aria-label="Alert type">
+              <button type="button" data-v="notification">Notification</button>
+              <button type="button" data-v="full">Full Adhan</button>
+            </div>
+            <div class="p-extra">
+              <button id="p-stop" class="btn small danger" type="button" hidden>■ Stop</button>
+              <button id="p-test" class="link" type="button">Test</button>
+              <button id="p-file" class="link" type="button" hidden>Choose Adhan file</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
   </body>
 </html>

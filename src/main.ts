@@ -3,7 +3,6 @@ import "@fontsource/fredoka/600.css";
 import "@fontsource/fredoka/700.css";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { faceSVG, flagSVG, goalSVG, personSVG } from "./art";
 import {
   crossedMilestones,
@@ -16,7 +15,16 @@ import {
   type Ladder,
   type Milestone,
 } from "./ladder";
+import { initAthkar } from "./athkarCard";
+import { initHome } from "./homeCard";
 import { burst } from "./confetti";
+import { initPomodoro } from "./pomoCard";
+import { initPrayer } from "./prayerCard";
+import { initQuota } from "./quotaCard";
+import { initRecorder } from "./recorderCard";
+import { applyTheme, everySecond, getSettings, hhmm, setSetting, type Theme } from "./util";
+
+applyTheme(); // the last-used colours straight away; dashboard.json confirms them below
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const card = $("card");
@@ -35,18 +43,7 @@ let lastText = "";
 let shownAmount = 0;
 let structureKey = "";
 
-// ---------- stars ----------
-for (let i = 0; i < 26; i++) {
-  const s = document.createElement("div");
-  s.className = "star";
-  s.style.left = `${Math.random() * 100}%`;
-  s.style.top = `${Math.random() * 100}%`;
-  const size = Math.random() < 0.2 ? 4 : 2;
-  s.style.width = s.style.height = `${size}px`;
-  s.style.setProperty("--d", `${2 + Math.random() * 3}s`);
-  s.style.setProperty("--delay", `${-Math.random() * 4}s`);
-  $("sky").appendChild(s);
-}
+// (the starfield is gone: still, the stars just read as dust on the screen)
 
 // ---------- building the ladder (only when milestones/looks change) ----------
 function build(l: Ladder) {
@@ -55,15 +52,13 @@ function build(l: Ladder) {
   const labels = $("labels");
   stage.innerHTML = notches.innerHTML = labels.innerHTML = "";
 
-  l.milestones.forEach((m, i) => {
+  l.milestones.forEach((m) => {
     const x = `${position(m.amount, l.scaleMax) * 100}%`;
 
     const el = document.createElement("div");
     el.className = `ms ${m.kind}`;
     el.dataset.amount = String(m.amount);
     el.style.left = x;
-    el.style.setProperty("--delay", `${-i * 0.7}s`);
-    el.style.setProperty("--blink", `${-i * 1.3}s`);
     const art =
       m.kind === "person" && m.look ? personSVG(m.look)
       : m.kind === "goal" ? goalSVG(m.color ?? "#ffd23f")
@@ -106,20 +101,11 @@ function showTip(el: HTMLElement, m: Milestone) {
 
 // ---------- updating the values ----------
 function update(l: Ladder, prev: number | null) {
-  const p = position(l.current, l.scaleMax);
-  const railW = rail.clientWidth;
-  $("fill").style.width = `${6 + p * railW}px`;
-  pin.style.left = `${p * 100}%`;
-
+  layoutBar(l);
   $("pct").textContent = `${goalPercent(l.current, l.goal)}%`;
 
   document.querySelectorAll<HTMLElement>(".ms").forEach((el) => {
     el.classList.toggle("reached", Number(el.dataset.amount) <= l.current);
-  });
-  // hide amount labels the pin would sit on top of
-  document.querySelectorAll<HTMLElement>(".lbl").forEach((el) => {
-    const dx = Math.abs(position(Number(el.dataset.amount), l.scaleMax) - p) * railW;
-    el.classList.toggle("hidden", dx < 26);
   });
 
   const crossed = prev === null ? [] : crossedMilestones(prev, l.current, l.milestones);
@@ -127,6 +113,20 @@ function update(l: Ladder, prev: number | null) {
   countTo(l.current);
   if (crossed.length) celebrate(crossed);
 }
+
+/** Bar fill and label hiding depend on the rail's pixel width, so redo them when the window resizes. */
+function layoutBar(l: Ladder) {
+  const p = position(l.current, l.scaleMax);
+  const railW = rail.clientWidth;
+  $("fill").style.width = `${6 + p * railW}px`;
+  pin.style.left = `${p * 100}%`;
+  // hide amount labels the pin would sit on top of
+  document.querySelectorAll<HTMLElement>(".lbl").forEach((el) => {
+    const dx = Math.abs(position(Number(el.dataset.amount), l.scaleMax) - p) * railW;
+    el.classList.toggle("hidden", dx < 26);
+  });
+}
+window.addEventListener("resize", () => ladder && layoutBar(ladder));
 
 function setNextText(l: Ladder, justPassed?: Milestone) {
   const next = $("next");
@@ -241,12 +241,6 @@ form.addEventListener("submit", async (e) => {
 input.addEventListener("keydown", (e) => e.key === "Escape" && closeEditor());
 input.addEventListener("blur", () => setTimeout(closeEditor, 100));
 
-// ---------- dragging the widget (manual, so double-click never maximises) ----------
-card.addEventListener("mousedown", (e) => {
-  if (e.button !== 0 || (e.target as HTMLElement).closest("[data-nodrag]")) return;
-  getCurrentWindow().startDragging();
-});
-
 function esc(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 }
@@ -257,3 +251,50 @@ document.addEventListener("contextmenu", (e) => e.preventDefault());
 listen("edit-amount", openEditor);
 document.fonts.ready.then(refresh);
 setInterval(refresh, 2500); // picks up hand edits to ladder.json
+
+// ---------- the rest of the dashboard ----------
+let shownMinute = "";
+function header(now: Date) {
+  const hm = hhmm(now);
+  if (hm === shownMinute) return;
+  shownMinute = hm;
+  $("clock").textContent = hm;
+  $("date").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+}
+header(new Date());
+everySecond(header);
+
+// ---------- dark mode ----------
+const HALF_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>`;
+let theme: Theme = document.documentElement.dataset.theme === "dark" ? "dark" : "color";
+function renderTheme() {
+  const b = $("theme");
+  b.innerHTML = `${HALF_MOON}Dark mode`;
+  b.classList.toggle("on", theme === "dark");
+  b.setAttribute("aria-pressed", String(theme === "dark"));
+  b.title = theme === "dark" ? "Back to the colourful look" : "Switch to dark mode";
+}
+$("theme").addEventListener("click", () => {
+  theme = theme === "dark" ? "color" : "dark";
+  applyTheme(theme);
+  setSetting("/ui/theme", theme);
+  renderTheme();
+});
+renderTheme();
+
+// the whole dashboard; it gets a taskbar button while minimized so it's easy to bring back
+$("minimize").addEventListener("click", () => invoke("minimize_dashboard"));
+
+getSettings()
+  .then((s) => {
+    theme = s.ui.theme === "dark" ? "dark" : "color";
+    applyTheme(theme);
+    renderTheme();
+    initPrayer(s, (text) => ($("hijri").textContent = text));
+    initAthkar();
+    initHome();
+    initPomodoro(s);
+    initQuota(s);
+    initRecorder(s);
+  })
+  .catch((e) => showError(`dashboard.json: ${e}`));

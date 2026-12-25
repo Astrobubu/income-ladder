@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iqamah</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/dashboard.css" />
+    <link rel="stylesheet" href="/src/popup.css" />
+    <script type="module" src="/src/popup.ts" defer></script>
+  </head>
+  <body>
+    <!-- the Iqamah reminder: shown by the dashboard a few minutes before each Iqamah -->
+    <section id="pop" class="panel">
+      <div class="pop-head">
+        <div id="pop-eyebrow" class="eyebrow">Iqamah soon</div>
+        <button id="pop-close" class="btn small" type="button" title="Dismiss">✕</button>
+      </div>
+      <div class="pop-body">
+        <div id="pop-name" class="pop-name">…</div>
+        <div id="pop-count" class="big-num">--:--</div>
+      </div>
+      <div id="pop-at" class="muted"></div>
+    </section>
+  </body>
+</html>

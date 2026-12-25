@@ -10,6 +10,7 @@
   --teal: #2ec4b6;
   --line: 4px; /* the thick border everything uses */
   --spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+  --page: #0b0821;
   font-family: "Fredoka", system-ui, sans-serif;
 }
 
@@ -18,7 +19,8 @@
 
 html, body {
   margin: 0;
-  background: transparent;
+  height: 100%;
+  background: var(--page);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -26,8 +28,7 @@ html, body {
 }
 
 #card {
-  position: absolute;
-  inset: 6px 6px 14px 6px;
+  position: relative;
   border: var(--line) solid var(--ink);
   border-radius: 26px;
   background:
@@ -36,22 +37,10 @@ html, body {
   box-shadow: 0 7px 0 var(--ink);
   padding: 12px 20px 0;
   overflow: hidden;
-  cursor: grab;
 }
-
-/* ---------- starfield ---------- */
-#sky { position: absolute; inset: 0; pointer-events: none; }
-.star {
-  position: absolute;
-  width: 3px; height: 3px;
-  border-radius: 50%;
-  background: #fff;
-  animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
-}
-@keyframes twinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.9; } }
 
 /* ---------- header ---------- */
-header {
+#card > header {
   position: relative;
   display: flex;
   justify-content: space-between;
@@ -165,14 +154,7 @@ header {
 .ms.flag:not(.reached), .ms.goal:not(.reached) { filter: saturate(0.6) brightness(0.85); }
 .ms.reached .nametag::after { content: " ✓"; }
 
-/* idle life */
-.ms.person .body { animation: breathe 3.2s ease-in-out infinite var(--delay, 0s); transform-origin: 24px 72px; }
-@keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
-.eyes { animation: blink 4.6s infinite var(--blink, 0s); transform-origin: 24px 18.4px; }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-.cloth { animation: wave 2.4s ease-in-out infinite var(--delay, 0s); transform-origin: 8px 14px; }
-@keyframes wave { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(4deg) scaleX(0.94); } }
-.ms.goal .cloth { transform-origin: 10px 20px; }
+/* no idle life (breathing, blinking, waving): looping animations cost CPU all day */
 .ms.goal svg { filter: drop-shadow(0 0 10px rgba(255, 210, 63, 0.55)); }
 
 /* celebration */
@@ -216,13 +198,11 @@ header {
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.45);
 }
-.shine {
+.shine { /* the stripes stay, they just don't move */
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(115deg, transparent 0 14px, rgba(255, 255, 255, 0.16) 14px 22px);
-  animation: slide 1.6s linear infinite;
 }
-@keyframes slide { to { background-position: 30px 0; } }
 /* bar sticks out 10px past the rail each side, minus its 4px border = 6px */
 #notches { position: absolute; inset: 0 6px; pointer-events: none; }
 .notch {

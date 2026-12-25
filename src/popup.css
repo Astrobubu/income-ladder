@@ -1,0 +1,40 @@
+/* The Iqamah pop-up: a prayer-card look-alike in a small transparent window. It slides in once
+   from the right edge of the screen; nothing loops. */
+
+html, body { background: transparent; }
+body { display: flex; align-items: center; justify-content: flex-end; height: 100vh; padding: 14px 0 22px 14px; }
+
+#pop {
+  width: 360px;
+  margin-right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px 14px 20px;
+  background:
+    radial-gradient(120% 90% at 90% 0%, #1f6a7a 0%, transparent 55%),
+    linear-gradient(160deg, #123a52, #1b2a6b);
+  transform: translateX(calc(100% + 40px));
+  transition: transform 0.45s var(--spring);
+}
+#pop.in { transform: translateX(0); }
+
+.pop-head { display: flex; justify-content: space-between; align-items: center; }
+.pop-head .btn { padding: 0 8px; font-size: 13px; }
+.pop-body { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.pop-name {
+  font-size: 34px;
+  font-weight: 700;
+  -webkit-text-stroke: 1px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 var(--ink);
+}
+#pop-count { font-size: 54px; transition: color 0.4s; }
+#pop-count[data-urgency="1"] { color: #ffc56b; }
+#pop-count[data-urgency="2"] { color: #ff8f80; }
+#pop-count[data-urgency="3"] { color: #ff2e3b; }
+#pop-at { font-size: 15px; }
+
+:root[data-theme="dark"] #pop {
+  background: radial-gradient(120% 90% at 90% 0%, color-mix(in srgb, #1f6a7a 30%, transparent) 0%, transparent 60%), var(--card);
+}

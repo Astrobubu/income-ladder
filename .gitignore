@@ -26,3 +26,6 @@ dist-ssr
 # local secrets / tooling
 mcp.json
 .mcp.json
+
+# crash dumps
+*.stackdump
