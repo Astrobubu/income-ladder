@@ -1,10 +1,8 @@
 // Home card: the Tuya kettle, on/off + target temperature. Goes over the LAN through home.rs;
-// the device lives in home.json. Below 96° "On" is a gentle run (heat, settle, top up in pulses)
-// because the kettle's own thermometer lags and lets the water overshoot.
+// the device lives in home.json. The kettle heats to its own target and stops by itself.
 import { invoke } from "@tauri-apps/api/core";
 import { $ } from "./util";
 
-type Gentle = { phase: string; note: string; target: number; active: boolean; temp: number | null; heating: boolean };
 type Kettle = {
   on: boolean;
   temp: number | null;
@@ -12,11 +10,9 @@ type Kettle = {
   status: string | null;
   min: number;
   max: number;
-  gentle: Gentle | null;
 };
 
 const STEP = 5;
-const BOIL_FROM = 96; // same as home.rs
 const POWER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg>`;
 
 let kettle: Kettle | null = null;
@@ -25,22 +21,20 @@ let sendTimer = 0;
 let pollTimer = 0;
 let busy = false;
 
-const working = (k: Kettle | null) => !!k && (k.on || !!k.gentle?.active);
-
 export function initHome() {
   $("k-power").addEventListener("click", () => {
     if (!kettle || busy) return;
-    send({ on: !working(kettle) });
+    send({ on: !kettle.on });
   });
   $("k-down").addEventListener("click", () => nudge(-STEP));
   $("k-up").addEventListener("click", () => nudge(STEP));
   refresh();
 }
 
-/** Every 10 s when idle, every 2.5 s while it's heating or a gentle run is going. */
+/** Every 10 s when idle, every 2.5 s while it's on. */
 function schedule() {
   clearTimeout(pollTimer);
-  pollTimer = window.setTimeout(refresh, working(kettle) ? 2500 : 10_000);
+  pollTimer = window.setTimeout(refresh, kettle?.on ? 2500 : 10_000);
 }
 
 async function refresh() {
@@ -82,26 +76,20 @@ function nudge(delta: number) {
 function show(k: Kettle) {
   kettle = k;
   if (!sendTimer && k.target != null) target = k.target;
-  const g = k.gentle;
-  const busyNow = working(k);
   const row = $("k-row");
   row.classList.remove("offline");
-  row.classList.toggle("on", busyNow);
-  row.dataset.phase = g?.phase ?? "";
+  row.classList.toggle("on", k.on);
   $("k-temp").textContent = k.temp != null ? `${k.temp}°` : "–";
   $("k-target").textContent = `${target}°`;
   const state = $("k-state");
-  state.textContent = g ? g.note : k.on ? `Boiling to ${k.target ?? target}°` : statusText(k.status);
-  state.title = g?.active ? "Gentle heat: switches off early, lets the reading settle, then tops up in short pulses" : "";
+  const heating = `Heating to ${target}°`;
+  state.textContent = !k.on ? statusText(k.status) : k.status === "warm" ? "Keeping warm" : heating;
+  state.title = "";
   const power = $<HTMLButtonElement>("k-power");
   power.disabled = busy;
-  power.innerHTML = `${POWER}${busyNow ? "Stop" : "On"}`;
-  power.className = `btn ${busyNow ? "danger" : "primary"} k-power`;
-  power.title = busyNow
-    ? "Switch the kettle off"
-    : target < BOIL_FROM
-      ? `Gentle heat to ${target}°C (no overshoot)`
-      : "Boil";
+  power.innerHTML = `${POWER}${k.on ? "Stop" : "On"}`;
+  power.className = `btn ${k.on ? "danger" : "primary"} k-power`;
+  power.title = k.on ? "Switch the kettle off" : "Switch the kettle on";
 }
 
 function statusText(s: string | null) {

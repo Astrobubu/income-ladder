@@ -539,8 +539,6 @@ button:focus-visible, .switch input:focus-visible + .knob {
 .k-name { font-size: 17px; font-weight: 700; line-height: 1.2; }
 .k-text .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-row.on .k-text .muted { color: var(--orange); }
-.k-row[data-phase="ready"] .k-text .muted { color: var(--teal); }
-.k-row[data-phase="failed"] .k-text .muted { color: var(--pink); }
 .k-temp {
   font-size: 26px;
   font-weight: 700;
