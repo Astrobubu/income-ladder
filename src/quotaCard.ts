@@ -1,7 +1,7 @@
 // AI usage card: Claude and Codex limits left, from the Rust side (quota.rs).
 import { invoke } from "@tauri-apps/api/core";
 import { CLAUDE_LOGO, CODEX_LOGO } from "./logos";
-import { $, addDays, dayKey, esc, everySecond, hhmm, roughly, type Settings } from "./util";
+import { $, addDays, dayKey, esc, everySecond, roughly, time12, type Settings } from "./util";
 
 type UsageWindow = { label: string; percentRemaining: number; resetsAt: string | null; windowMinutes: number | null };
 type ProviderUsage = {
@@ -90,7 +90,7 @@ async function refresh() {
 
 function render() {
   const fresh = data.map((d) => d.updatedAt).filter(Boolean).sort().pop();
-  $("q-updated").textContent = fresh ? `Updated ${hhmm(new Date(fresh))}` : "";
+  $("q-updated").textContent = fresh ? `Updated ${time12(new Date(fresh))}` : "";
 
   for (const meta of providers) {
     const box = document.querySelector<HTMLElement>(`.q-prov[data-id="${meta.id}"]`)!;
@@ -150,5 +150,5 @@ function resetText(iso: string | null): { in: string; at: string } {
       : dayKey(at) === dayKey(addDays(now, 1))
         ? "tomorrow"
         : at.toLocaleDateString("en-GB", { weekday: "short" });
-  return { in: `Resets in <b>${esc(roughly(ms))}</b>`, at: `${day} ${hhmm(at)}` };
+  return { in: `Resets in <b>${esc(roughly(ms))}</b>`, at: `${day} ${time12(at)}` };
 }

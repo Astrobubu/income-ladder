@@ -1,7 +1,7 @@
 // Prayer card: next prayer + countdown, today's times, and the alerts (Adhan toast/audio, Iqamah pop-up).
 import { invoke } from "@tauri-apps/api/core";
 import { due, events, iqamahReminders, urgency, view, type IqamahReminder, type PrayerDay, type PrayerEvent } from "./prayerTimes";
-import { $, addDays, bell, chime, clock, dayKey, esc, everySecond, hhmm, notify, segmented, setSetting, type Settings } from "./util";
+import { $, addDays, bell, chime, clock, dayKey, esc, everySecond, hhmm, notify, segmented, setSetting, time12, type Settings } from "./util";
 
 let cfg: Settings["prayer"];
 let today: PrayerDay | null = null;
@@ -120,7 +120,7 @@ function tick(now: Date) {
 /** Only the Adhan alerts; the Iqamah is shown on the card instead (no notification). */
 function alert(e: PrayerEvent) {
   if (cfg.muted || e.kind !== "adhan") return;
-  notify(`${e.name} · Adhan`, `It's ${hhmm(e.at)}, time for ${e.name}.`);
+  notify(`${e.name} · Adhan`, `It's ${time12(e.at)}, time for ${e.name}.`);
   if (cfg.sound === "full") playAdhan();
 }
 
@@ -151,20 +151,20 @@ function render(now: Date) {
   if (v.iqamah) {
     $("p-eyebrow").textContent = "Iqamah in";
     $("p-name").textContent = v.iqamah.name;
-    $("p-at").textContent = `Iqamah ${hhmm(v.iqamah.at)}`;
+    $("p-at").textContent = `Iqamah ${time12(v.iqamah.at)}`;
     $("p-count").textContent = clock(secs);
     if (v.adhanNow) show("now", `${v.adhanNow.name} Adhan now`);
-    else if (v.next) show("soft", `Next: ${v.next.name} ${hhmm(v.next.at)}`);
+    else if (v.next) show("soft", `Next: ${v.next.name} ${time12(v.next.at)}`);
     else tag.hidden = true;
   } else if (v.next) {
     const isTomorrow = dayKey(v.next.at) !== dayKey(now);
     const off = cfg.iqamahOffsets[v.next.name] ?? 0;
     $("p-eyebrow").textContent = "Next prayer";
     $("p-name").textContent = v.next.name;
-    $("p-at").textContent = hhmm(v.next.at) + (isTomorrow ? " tomorrow" : "");
+    $("p-at").textContent = time12(v.next.at) + (isTomorrow ? " tomorrow" : "");
     $("p-count").textContent = clock(secs);
     if (v.adhanNow) show("now", `${v.adhanNow.name} Adhan now`);
-    else if (off > 0) show("soft", `Iqamah ${hhmm(new Date(v.next.at.getTime() + off * 60_000))}`);
+    else if (off > 0) show("soft", `Iqamah ${time12(new Date(v.next.at.getTime() + off * 60_000))}`);
     else tag.hidden = true;
   } else {
     $("p-eyebrow").textContent = "Next prayer";
@@ -185,7 +185,7 @@ function render(now: Date) {
   $("p-list").innerHTML = today.times
     .map((t) => {
       const cls = [t.name === "Sunrise" ? "minor" : "", t.name === nextName ? "next" : t.time <= nowHm ? "past" : ""];
-      return `<li class="${cls.join(" ").trim()}"><span>${esc(t.name)}</span><span>${esc(t.time)}</span></li>`;
+      return `<li class="${cls.join(" ").trim()}"><span>${esc(t.name)}</span><span>${esc(time12(t.time))}</span></li>`;
     })
     .join("");
 }

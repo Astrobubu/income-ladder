@@ -1,6 +1,6 @@
 // Meeting recorder card. The recorder is the Python app running headless; we talk to its local API.
 import { invoke } from "@tauri-apps/api/core";
-import { $, clock, dayKey, esc, everySecond, hhmm, type Settings } from "./util";
+import { $, clock, dayKey, esc, everySecond, time12, type Settings } from "./util";
 
 type Meeting = { id: string; title: string; when: string; durationSec: number | null; status: string; hasSummary: boolean };
 type Status = {
@@ -186,7 +186,7 @@ function whenText(iso: string) {
   const today = new Date();
   const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
-  if (dayKey(d) === dayKey(today)) return `Today ${hhmm(d)}`;
-  if (dayKey(d) === dayKey(yesterday)) return `Yesterday ${hhmm(d)}`;
+  if (dayKey(d) === dayKey(today)) return `Today ${time12(d)}`;
+  if (dayKey(d) === dayKey(yesterday)) return `Yesterday ${time12(d)}`;
   return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}`;
 }

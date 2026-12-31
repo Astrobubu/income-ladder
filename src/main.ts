@@ -22,7 +22,7 @@ import { initPomodoro } from "./pomoCard";
 import { initPrayer } from "./prayerCard";
 import { initQuota } from "./quotaCard";
 import { initRecorder } from "./recorderCard";
-import { applyTheme, everySecond, getSettings, hhmm, setSetting, type Theme } from "./util";
+import { applyTheme, everySecond, getSettings, hhmm, setSetting, time12, type Theme } from "./util";
 
 applyTheme(); // the last-used colours straight away; dashboard.json confirms them below
 
@@ -258,7 +258,8 @@ function header(now: Date) {
   const hm = hhmm(now);
   if (hm === shownMinute) return;
   shownMinute = hm;
-  $("clock").textContent = hm;
+  const [time, half] = time12(now).split(" ");
+  $("clock").innerHTML = `${time}<small>${half}</small>`;
   $("date").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 }
 header(new Date());

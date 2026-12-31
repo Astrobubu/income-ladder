@@ -5,7 +5,7 @@ import "@fontsource/fredoka/600.css";
 import "@fontsource/fredoka/700.css";
 import { invoke } from "@tauri-apps/api/core";
 import { urgency } from "./prayerTimes";
-import { $, applyTheme, clock, everySecond, hhmm } from "./util";
+import { $, applyTheme, clock, everySecond, time12 } from "./util";
 
 declare global {
   interface Window {
@@ -24,7 +24,7 @@ $("pop-close").addEventListener("click", () => {
   setTimeout(close, 250);
 });
 $("pop-name").textContent = data.name;
-$("pop-at").textContent = `Iqamah at ${hhmm(iqamah)}`;
+$("pop-at").textContent = `Iqamah at ${time12(iqamah)}`;
 
 function render(now: Date) {
   const secs = (iqamah.getTime() - now.getTime()) / 1000;

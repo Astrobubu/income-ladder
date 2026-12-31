@@ -21,8 +21,14 @@ export function addDays(d: Date, n: number) {
   return out;
 }
 
-/** "HH:MM", 24-hour. */
+/** "HH:MM", 24-hour: for comparing times, not for showing them (that's `time12`). */
 export const hhmm = (d: Date) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+/** What the user sees: "4:05 PM". Takes a Date or a 24-hour "HH:MM". */
+export function time12(t: Date | string) {
+  const [h, m] = (typeof t === "string" ? t : hhmm(t)).split(":").map(Number);
+  return `${h % 12 || 12}:${pad2(m)} ${h < 12 ? "AM" : "PM"}`;
+}
 
 /** 75 → "01:15", 3725 → "1:02:05". Negative counts as 0. */
 export function clock(totalSec: number) {
